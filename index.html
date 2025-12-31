@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 کلیک دیوانه — تاپ ۳ جهانی</title>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+body{
+ margin:0;font-family:sans-serif;background:radial-gradient(circle at top,#ff0080,#7928ca);
+ color:white;display:flex;justify-content:center;align-items:center;min-height:100vh;
+}
+.box{
+ width:90%;max-width:400px;background:rgba(0,0,0,0.4);
+ padding:22px;border-radius:20px;text-align:center;
+}
+#clickBtn{
+ margin-top:20px;width:100%;height:140px;font-size:28px;
+ border:none;border-radius:18px;background:linear-gradient(135deg,#00f260,#0575e6);
+ color:white;font-weight:bold;cursor:pointer;
+}
+#clickBtn:active{transform:scale(0.96);}
+.stats{margin-top:15px;font-size:18px;}
+input,button{width:100%;padding:10px;margin-top:8px;border:none;border-radius:12px;font-size:16px;}
+button{background:#00e676;color:#000;}
+table{width:100%;margin-top:10px;border-collapse:collapse;}
+td{padding:6px;border-bottom:1px solid #333;}
+</style>
+</head>
+<body>
+
+<div class="box">
+ <h2>🔥 کلیک دیوانه</h2>
+ <p>۱۰ ثانیه وقت داری، سریع لمس کن!</p>
+
+ <input id="player" placeholder="اسم شما">
+
+ <div class="stats">
+  ⏱ زمان: 10s |
+  🎯 امتیاز: <span id="score">0</span>
+ </div>
+
+ <button id="clickBtn" onclick="clickGame()" disabled>👆 لمس کن</button>
+ <button onclick="start()">▶ شروع</button>
+
+ <h3>🏆 تاپ ۳ جهانی</h3>
+ <table id="top"></table>
+</div>
+
+<script>
+// 🔴 جایگزین با تنظیمات Firebase خودت
+firebase.initializeApp({
+ apiKey:"API_KEY",
+ authDomain:"PROJECT_ID.firebaseapp.com",
+ databaseURL:"https://PROJECT_ID-default-rtdb.firebaseio.com",
+ projectId:"PROJECT_ID"
+});
+const db=firebase.database();
+
+// ===== بازی =====
+let score=0,time=10,playing=false,timer;
+
+const clickBtn=document.getElementById("clickBtn");
+
+function start(){
+ if(playing) return;
+ playing=true; score=0; time=10;
+ clickBtn.disabled=false; update();
+ timer=setInterval(()=>{
+  time--; update();
+  if(time<=0) endGame();
+ },1000);
+}
+
+function clickGame(){
+ if(!playing) return;
+ score++; update();
+}
+
+function endGame(){
+ playing=false; clearInterval(timer);
+ clickBtn.disabled=true;
+ save();
+ alert("⏱ وقت تمام شد! رکوردت ثبت شد.");
+}
+
+function update(){
+ document.getElementById("score").innerText=score;
+}
+
+// ===== ذخیره در Firebase =====
+function save(){
+ const name=document.getElementById("player").value||"ناشناس";
+ db.ref("scores").push({name,score});
+}
+
+// ===== تاپ ۳ جهانی =====
+db.ref("scores").orderByChild("score").limitToLast(3)
+.on("value",snap=>{
+ let arr=[];
+ snap.forEach(s=>arr.push(s.val()));
+ arr.reverse();
+ let html="";
+ arr.forEach((d,i)=>html+=`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.score}</td></tr>`);
+ document.getElementById("top").innerHTML=html;
+});
+</script>
+
+</body>
+</html>
